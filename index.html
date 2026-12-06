@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SHOLATKU — Pengingat Ibadah Harian</title>
+<style>
+:root{--green:#17634d;--green2:#238363;--cream:#f7f6ef;--ink:#20332c;--muted:#6e7d75;--line:#e3e9e4;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:Arial,Helvetica,sans-serif;line-height:1.55}
+header{background:linear-gradient(120deg,#104b3b,#278363);color:white;padding:34px 20px 42px}
+.wrap{max-width:960px;margin:auto;padding:0 18px}.nav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:30px}.brand{font-weight:800;letter-spacing:2px;font-size:20px}.pill{border:1px solid #ffffff70;border-radius:30px;padding:6px 12px;font-size:12px}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.1;margin:8px 0 12px}.hero p{max-width:600px;color:#e4f1eb;margin:0}.date{margin-top:22px;font-size:14px;color:#e4f1eb}
+main{margin-top:-22px;padding-bottom:50px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.card{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 5px 18px #183c2910}.stat-label{font-size:13px;color:var(--muted)}.stat-value{font-size:28px;font-weight:800;margin-top:4px}
+.progress{height:9px;background:#e9efeb;border-radius:20px;overflow:hidden;margin-top:12px}.bar{height:100%;width:0;background:var(--green2);transition:.2s}
+.section{margin-top:18px}.section h2{font-size:20px;margin:0 0 5px}.sub{color:var(--muted);font-size:13px;margin:0 0 12px}
+.tabs{display:flex;gap:8px;margin:20px 0 12px}.tab,button{border:0;border-radius:10px;padding:10px 15px;font-weight:700;cursor:pointer}.tab{background:#e8eee9;color:var(--green);flex:1}.tab.active,.primary{background:var(--green);color:white}
+.prayer{display:flex;align-items:center;gap:12px;padding:13px 0;border-top:1px solid var(--line)}.prayer:first-child{border-top:0}.prayer input{width:19px;height:19px;accent-color:var(--green)}.prayer .name{font-weight:700}.prayer .hint{font-size:12px;color:var(--muted)}.prayer .status{margin-left:auto;font-size:12px;color:var(--green)}
+.hidden{display:none!important}.reminder-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line)}input[type=time]{border:1px solid var(--line);border-radius:8px;padding:7px;background:white;color:var(--ink)}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}.secondary{background:#edf2ee;color:var(--green);border:1px solid var(--line)}.note{font-size:12px;color:var(--muted);margin-top:12px}.quote{background:#edf5ef;border-left:4px solid var(--green2);padding:15px;border-radius:8px}.quote strong{display:block;margin-top:8px;font-size:12px;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:22px}
+@media(max-width:620px){.stats{grid-template-columns:1fr 1fr}.stats .card:last-child{grid-column:span 2}.nav{margin-bottom:24px}.card{padding:15px}}
+</style>
+</head>
+<body>
+<header><div class="wrap hero">
+ <div class="nav"><div class="brand">☾ SHOLATKU</div><div class="pill">PENGINGAT IBADAH HARIAN</div></div>
+ <h1>Jaga salatmu,<br>jaga hubunganmu dengan Allah.</h1>
+ <p>Teman sederhana untuk mempelajari salat wajib dan sunah, mencatat ibadah, serta mengingatkan waktu salat.</p>
+ <div class="date" id="today"></div>
+</div></header>
+<main class="wrap">
+ <section class="stats">
+  <div class="card"><div class="stat-label">Salat wajib selesai</div><div class="stat-value" id="mandatoryCount">0/5</div></div>
+  <div class="card"><div class="stat-label">Salat sunah dicatat</div><div class="stat-value" id="sunnahCount">0</div></div>
+  <div class="card"><div class="stat-label">Progres salat wajib</div><div class="stat-value" id="percent">0%</div><div class="progress"><div class="bar" id="bar"></div></div></div>
+ </section>
+ <div class="tabs"><button class="tab active" data-tab="wajib">Salat Wajib</button><button class="tab" data-tab="sunah">Salat Sunah</button></div>
+ <section class="card section" id="wajibPanel"><h2>Lima Salat Wajib</h2><p class="sub">Centang setelah selesai melaksanakan salat.</p><div id="wajibList"></div></section>
+ <section class="card section hidden" id="sunahPanel"><h2>Salat Sunah</h2><p class="sub">Pilih salat sunah yang telah kamu kerjakan. Waktu dan ketentuannya dapat dipelajari lebih lanjut.</p><div id="sunahList"></div></section>
+ <section class="card section"><h2>⏰ Atur Pengingat Salat</h2><p class="sub">Masukkan jadwal sesuai waktu salat di daerahmu. Contoh waktu di bawah hanya ilustrasi.</p><div id="scheduleList"></div>
+  <div class="actions"><button class="primary" id="saveSchedule">Simpan jadwal</button><button class="secondary" id="enableNotif">Aktifkan notifikasi browser</button></div>
+  <p class="note" id="notice">Pengingat berjalan saat halaman website terbuka. Izinkan notifikasi browser agar pemberitahuan dapat muncul.</p>
+ </section>
+ <section class="card section"><h2>📖 Pengingat Kebaikan</h2><div class="quote">“Sesungguhnya salat itu adalah kewajiban yang ditentukan waktunya atas orang-orang yang beriman.”<strong>Q.S. An-Nisa: 103</strong></div></section>
+ <section class="card section"><h2>Tentang SHOLATKU</h2><p class="sub">SHOLATKU merupakan media edukasi sederhana yang dibuat untuk membantu pengguna mengenal salat wajib dan sunah serta membangun kebiasaan mencatat ibadah. Website ini bukan pengganti jadwal resmi waktu salat atau nasihat guru agama.</p></section>
+</main>
+<footer>SHOLATKU · Teknologi untuk mengingat kebaikan</footer>
+<script>
+const wajib=['Subuh','Zuhur','Asar','Maghrib','Isya'];
+const sunah=['Dhuha','Tahajud','Witir','Rawatib','Tahiyatul Masjid','Istikharah','Taubat'];
+const defaults={Subuh:'04:30',Zuhur:'12:00',Asar:'15:30',Maghrib:'18:00',Isya:'19:00'};
+const todayKey=()=>new Date().toLocaleDateString('en-CA');
+let day=todayKey(),done={wajib:[],sunah:[]},times={...defaults},sent={};
+function load(){try{const x=JSON.parse(localStorage.getItem('sholatku-'+day)||'{}');done=x.done||{wajib:[],sunah:[]};times={...defaults,...(x.times||{})};sent=x.sent||{}}catch(e){}}
+function save(){try{localStorage.setItem('sholatku-'+day,JSON.stringify({done,times,sent}))}catch(e){}}
+function renderList(type,arr,id){const el=document.getElementById(id);el.innerHTML='';arr.forEach(name=>{const row=document.createElement('label');row.className='prayer';const cb=document.createElement('input');cb.type='checkbox';cb.checked=done[type].includes(name);cb.addEventListener('change',()=>{done[type]=cb.checked?[...done[type],name]:done[type].filter(x=>x!==name);save();render()});const text=document.createElement('div');text.innerHTML='<div class="name"></div><div class="hint"></div>';text.querySelector('.name').textContent=name;text.querySelector('.hint').textContent=cb.checked?'Sudah dilaksanakan':'Belum ditandai selesai';const status=document.createElement('span');status.className='status';status.textContent=cb.checked?'✓ Tercatat':'';row.append(cb,text,status);el.append(row)})}
+function renderSchedules(){const el=document.getElementById('scheduleList');el.innerHTML='';wajib.forEach(n=>{const row=document.createElement('label');row.className='reminder-row';const name=document.createElement('span');name.textContent=n;const input=document.createElement('input');input.type='time';input.value=times[n];input.setAttribute('aria-label','Waktu pengingat '+n);input.addEventListener('change',()=>times[n]=input.value);row.append(name,input);el.append(row)})}
+function render(){renderList('wajib',wajib,'wajibList');renderList('sunah',sunah,'sunahList');const n=done.wajib.length,p=n/5*100;document.getElementById('mandatoryCount').textContent=n+'/5';document.getElementById('sunnahCount').textContent=done.sunah.length;document.getElementById('percent').textContent=p+'%';document.getElementById('bar').style.width=p+'%'}
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.getElementById('wajibPanel').classList.toggle('hidden',b.dataset.tab!=='wajib');document.getElementById('sunahPanel').classList.toggle('hidden',b.dataset.tab!=='sunah')}));
+document.getElementById('saveSchedule').addEventListener('click',()=>{save();document.getElementById('notice').textContent='Jadwal pengingat berhasil disimpan.'});
+document.getElementById('enableNotif').addEventListener('click',async()=>{if(!('Notification'in window)){document.getElementById('notice').textContent='Browser ini tidak mendukung notifikasi.';return}try{const p=await Notification.requestPermission();document.getElementById('notice').textContent=p==='granted'?'Notifikasi diizinkan. Pengingat akan muncul ketika halaman terbuka.':'Izin notifikasi belum diberikan.'}catch(e){document.getElementById('notice').textContent='Notifikasi tidak dapat diaktifkan pada browser ini.'}});
+function check(){const d=new Date(),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');wajib.forEach(n=>{const k=n+'-'+hm;if(times[n]===hm&&!done.wajib.includes(n)&&!sent[k]){sent[k]=true;save();document.getElementById('notice').textContent='Pengingat: waktu salat '+n+'. Jika belum, yuk tunaikan salat.';if('Notification'in window&&Notification.permission==='granted'){try{new Notification('Pengingat Salat '+n,{body:'Sudah waktunya salat. Yuk tunaikan ibadahmu.'})}catch(e){}}}})}
+document.getElementById('today').textContent=new Intl.DateTimeFormat('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date());
+load();render();renderSchedules();setInterval(()=>{if(todayKey()!==day){day=todayKey();load();render();renderSchedules()}check()},15000);
+</script>
+</body></html>
